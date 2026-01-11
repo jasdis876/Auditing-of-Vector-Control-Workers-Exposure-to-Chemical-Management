@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemical Exposure Management Audit - Vector Control Workers</title>
+    <!-- jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background-color: #2c5e8f;
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 30px;
+        }
+        
+        .form-section {
+            margin-bottom: 35px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 25px;
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+        }
+        
+        .section-title {
+            color: #2c5e8f;
+            border-bottom: 2px solid #e0e7ff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            gap: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2c5e8f;
+            box-shadow: 0 0 0 2px rgba(44, 94, 143, 0.2);
+        }
+        
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .audit-table th {
+            background-color: #2c5e8f;
+            color: white;
+            text-align: left;
+            padding: 15px;
+            font-weight: 600;
+        }
+        
+        .audit-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .audit-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .audit-table tr:hover {
+            background-color: #f0f5ff;
+        }
+        
+        .objective-cell {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .response-cell {
+            text-align: center;
+            width: 120px;
+        }
+        
+        .response-cell select {
+            width: 100%;
+            padding: 8px;
+        }
+        
+        .comments-cell textarea {
+            width: 100%;
+            min-height: 80px;
+            resize: vertical;
+            font-size: 0.95rem;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .submit-btn {
+            background-color: #2c5e8f;
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background-color: #1e4a75;
+        }
+        
+        .reset-btn {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .reset-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .pdf-btn {
+            background-color: #d32f2f;
+            color: white;
+        }
+        
+        .pdf-btn:hover {
+            background-color: #b71c1c;
+        }
+        
+        .footer-note {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .footer-note strong {
+            color: #2c5e8f;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #e53935;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .audit-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+        
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+        }
+        
+        .loading-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #2c5e8f;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading overlay for PDF generation -->
+    <div class="loading" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p>Generating PDF document...</p>
+    </div>
+    
+    <div class="container" id="formContent">
+        <header>
+            <h1><i class="fas fa-flask"></i> Chemical Exposure Management Audit</h1>
+            <p class="subtitle">Vector Control Workers Exposure to Chemical Management</p>
+        </header>
+        
+        <div class="form-container">
+            <div class="form-section">
+                <h2 class="section-title">Audit Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="parish" class="required">Parish</label>
+                        <select id="parish" required>
+                            <option value="">Select Parish</option>
+                            <option value="Hanover">Hanover</option>
+                            <option value="Westmoreland">Westmoreland</option>
+                            <option value="St. James">St. James</option>
+                            <option value="Trelawny">Trelawny</option>
+                            <option value="St. Elizabeth">St. Elizabeth</option>
+                            <option value="St. Ann">St. Ann</option>
+                            <option value="St. Mary">St. Mary</option>
+                            <option value="St. Catherine">St. Catherine</option>
+                            <option value="Clarendon">Clarendon</option>
+                            <option value="Manchester">Manchester</option>
+                            <option value="St. Thomas">St. Thomas</option>
+                            <option value="Portland">Portland</option>
+                            <option value="Kingston">Kingston & St. Andrew</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="date" class="required">Date of Assessment</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="facilitator" class="required">Audit Facilitator</label>
+                        <input type="text" id="facilitator" required placeholder="Enter full name and title">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="workers" class="required">Number of Vector Control Workers</label>
+                        <input type="text" id="workers" required placeholder="e.g., 15 permanent + 10 Task Worker(TW)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fogging-workers" class="required">Number of Workers Engaged in Fogging</label>
+                        <input type="number" id="fogging-workers" required placeholder="Enter number" min="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="frequency" class="required">Frequency of Fogging</label>
+                        <select id="frequency" required>
+                            <option value="">Select frequency</option>
+                            <option value="Daily">Daily</option>
+                            <option value="7 days/week">7 days/week</option>
+                            <option value="5 days/week">5 days/week</option>
+                            <option value="3 days/week">3 days/week</option>
+                            <option value="Weekly">Weekly</option>
+                            <option value="Bi-weekly">Bi-weekly</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="As needed">As needed</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="last-test" class="required">Date of Last Cholinesterase Test</label>
+                        <input type="month" id="last-test" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="purpose" class="required">Purpose of Testing</label>
+                        <select id="purpose" required>
+                            <option value="">Select purpose</option>
+                            <option value="Routine">Routine</option>
+                            <option value="Complaint Reassessment">Complaint Reassessment</option>
+                            <option value="Incident Investigation">Incident Investigation</option>
+                            <option value="Annual Review">Annual Review</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="last-audit">Date of Last Audit (if applicable)</label>
+                        <input type="date" id="last-audit">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2 class="section-title">Audit Objectives Assessment</h2>
+                <p style="margin-bottom: 15px; color: #666; font-style: italic;">For each objective, select Yes/No/NA and provide comments as needed</p>
+                <table class="audit-table">
+                    <thead>
+                        <tr>
+                            <th width="5%">No.</th>
+                            <th width="45%">Objectives</th>
+                            <th width="15%">Response</th>
+                            <th width="35%">Comments / Observations</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditTableBody">
+                        <!-- ALL 18 OBJECTIVES FROM EDWARD'S FORM ARE NOW DIRECTLY IN THE HTML -->
+                        <tr>
+                            <td>1</td>
+                            <td class="objective-cell">Are there adequate supplies of PPE in Stock (at least 2 of each critical PPE per worker)</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="1">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="1" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td class="objective-cell">Are the officers equipped with the necessary PPE (Coverall, Respirator & Cartridge, Earmuff, Water boot, Gloves etc)</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="2">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="2" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td class="objective-cell">Each officer given at least 3 coverall per year</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="3">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="3" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td class="objective-cell">Respirator/Cartridge changed in accordance with manufacturer's guide or complaint of ineffectiveness</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="4">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="4" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td class="objective-cell">Decontamination/bathroom area provided for officers</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="5">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="5" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td class="objective-cell">Officers are provided with soap for personal decontamination</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="6">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="6" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td class="objective-cell">PPE worn during mixing of chemicals</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="7">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="7" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td class="objective-cell">PPE worn during fogging activity</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="8">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="8" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td class="objective-cell">No personal items/food kept in chemical storage area</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="9">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="9" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td class="objective-cell">No eating/handling of food in/around (&lt;5ft from) chemical storage area</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="10">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="10" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>11</td>
+                            <td class="objective-cell">Chemicals kept closed while not in use</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="11">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="11" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>12</td>
+                            <td class="objective-cell">Cholinesterase level monitored as required</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="12">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="12" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>13</td>
+                            <td class="objective-cell">Cholinesterase monitoring file up to date</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="13">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="13" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>14</td>
+                            <td class="objective-cell">Safety Data Sheet (SDS) Present</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="14">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="14" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>15</td>
+                            <td class="objective-cell">Labeling and Appropriate Chemical Related Signage</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="15">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="15" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>16</td>
+                            <td class="objective-cell">Fire Extinguisher Present in Chemical Storage Area space (≤5ft)</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="16">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="16" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>17</td>
+                            <td class="objective-cell">Spill Management Kit (sand, broom, scoop & biohazard bag etc)</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="17">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="17" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>18</td>
+                            <td class="objective-cell">Provision made for proper Ventilation of Chemical Storage Space</td>
+                            <td class="response-cell">
+                                <select class="response-select" data-id="18">
+                                    <option value="">Select</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                    <option value="N/A">N/A</option>
+                                </select>
+                            </td>
+                            <td class="comments-cell">
+                                <textarea class="comments-textarea" data-id="18" placeholder="Enter observations, findings, or recommendations..."></textarea>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="form-section">
+                <h2 class="section-title">Additional Remarks</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="remarks">General Remarks / Observations / Recommendations</label>
+                        <textarea id="remarks" rows="5" placeholder="Enter any additional remarks, observations, or recommendations..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button type="button" class="submit-btn" id="saveForm">
+                    <i class="fas fa-save"></i> Save Form Data
+                </button>
+                <button type="button" class="pdf-btn" id="generatePDF">
+                    <i class="fas fa-file-pdf"></i> Download as PDF
+                </button>
+                <button type="button" class="reset-btn" id="resetForm">
+                    <i class="fas fa-redo"></i> Clear Form
+                </button>
+            </div>
+            
+            <div class="footer-note">
+                <p><strong>Note:</strong> This form was developed by <strong>Regional Vector Control Officer Ryan Morris</strong> for the Western Region, Jamaica. © 2025</p>
+                <p style="margin-top: 10px; font-size: 0.8rem; color: #888;">All data entered is stored locally in your browser and not sent to any server.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize jsPDF
+        const { jsPDF } = window.jspdf;
+        
+        // Save form data to localStorage
+        function saveFormData() {
+            const formData = {
+                parish: document.getElementById('parish').value,
+                date: document.getElementById('date').value,
+                facilitator: document.getElementById('facilitator').value,
+                workers: document.getElementById('workers').value,
+                foggingWorkers: document.getElementById('fogging-workers').value,
+                frequency: document.getElementById('frequency').value,
+                lastTest: document.getElementById('last-test').value,
+                purpose: document.getElementById('purpose').value,
+                lastAudit: document.getElementById('last-audit').value,
+                remarks: document.getElementById('remarks').value,
+                auditItems: []
+            };
+            
+            // Get all audit responses
+            document.querySelectorAll('.response-select').forEach(select => {
+                const id = parseInt(select.dataset.id);
+                const comments = document.querySelector(`.comments-textarea[data-id="${id}"]`).value;
+                
+                formData.auditItems.push({
+                    id: id,
+                    response: select.value,
+                    comments: comments
+                });
+            });
+            
+            // Save to localStorage
+            localStorage.setItem('chemicalAuditForm', JSON.stringify(formData));
+            
+            // Show success message
+            alert('Form data saved successfully! Your data will be available next time you visit.');
+        }
+        
+        // Load form data from localStorage
+        function loadFormData() {
+            const savedData = localStorage.getItem('chemicalAuditForm');
+            
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                
+                document.getElementById('parish').value = formData.parish || '';
+                document.getElementById('date').value = formData.date || '';
+                document.getElementById('facilitator').value = formData.facilitator || '';
+                document.getElementById('workers').value = formData.workers || '';
+                document.getElementById('fogging-workers').value = formData.foggingWorkers || '';
+                document.getElementById('frequency').value = formData.frequency || '';
+                document.getElementById('last-test').value = formData.lastTest || '';
+                document.getElementById('purpose').value = formData.purpose || '';
+                document.getElementById('last-audit').value = formData.lastAudit || '';
+                document.getElementById('remarks').value = formData.remarks || '';
+                
+                // Load audit responses
+                if (formData.auditItems) {
+                    formData.auditItems.forEach(item => {
+                        const select = document.querySelector(`.response-select[data-id="${item.id}"]`);
+                        const textarea = document.querySelector(`.comments-textarea[data-id="${item.id}"]`);
+                        
+                        if (select) select.value = item.response;
+                        if (textarea) textarea.value = item.comments;
+                    });
+                }
+            }
+        }
+        
+        // Reset form to blank
+        function resetForm() {
+            if (confirm('Are you sure you want to clear the form? All unsaved changes will be lost.')) {
+                // Clear form inputs
+                document.getElementById('parish').value = '';
+                document.getElementById('date').value = '';
+                document.getElementById('facilitator').value = '';
+                document.getElementById('workers').value = '';
+                document.getElementById('fogging-workers').value = '';
+                document.getElementById('frequency').value = '';
+                document.getElementById('last-test').value = '';
+                document.getElementById('purpose').value = '';
+                document.getElementById('last-audit').value = '';
+                document.getElementById('remarks').value = '';
+                
+                // Clear all dropdowns
+                document.querySelectorAll('.response-select').forEach(select => {
+                    select.value = '';
+                });
+                
+                // Clear all comments
+                document.querySelectorAll('.comments-textarea').forEach(textarea => {
+                    textarea.value = '';
+                });
+                
+                // Clear localStorage
+                localStorage.removeItem('chemicalAuditForm');
+                
+                // Set today's date
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('date').value = today;
+                
+                alert('Form has been cleared. Ready for new data entry.');
+            }
+        }
+        
+        // Generate and download PDF
+        async function generatePDF() {
+            // Validate required fields
+            const requiredFields = ['parish', 'date', 'facilitator', 'workers', 'fogging-workers', 'frequency', 'last-test', 'purpose'];
+            let missingFields = [];
+            
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    missingFields.push(field.previousElementSibling.textContent.replace(' *', ''));
+                }
+            });
+            
+            if (missingFields.length > 0) {
+                alert(`Please fill in the following required fields:\n\n• ${missingFields.join('\n• ')}`);
+                return;
+            }
+            
+            // Show loading overlay
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            
+            try {
+                // Create PDF document
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                let yPos = 20;
+                
+                // Add header
+                doc.setFontSize(18);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Chemical Exposure Management Audit', pageWidth/2, yPos, {align: 'center'});
+                
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'normal');
+                yPos += 10;
+                doc.text('Vector Control Workers Exposure to Chemical Management', pageWidth/2, yPos, {align: 'center'});
+                
+                // Add audit information
+                yPos += 15;
+                doc.setFontSize(12);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Audit Information', 15, yPos);
+                
+                yPos += 8;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.text(`Parish: ${document.getElementById('parish').value}`, 15, yPos);
+                doc.text(`Date of Assessment: ${document.getElementById('date').value}`, pageWidth/2, yPos);
+                
+                yPos += 6;
+                doc.text(`Number of Vector Control Workers: ${document.getElementById('workers').value}`, 15, yPos);
+                doc.text(`Audit Facilitator: ${document.getElementById('facilitator').value}`, pageWidth/2, yPos);
+                
+                yPos += 6;
+                doc.text(`Number of Workers Engaged in Fogging: ${document.getElementById('fogging-workers').value}`, 15, yPos);
+                
+                yPos += 6;
+                doc.text(`Frequency of Fogging: ${document.getElementById('frequency').value}`, 15, yPos);
+                doc.text(`Purpose of Testing: ${document.getElementById('purpose').value}`, pageWidth/2, yPos);
+                
+                yPos += 6;
+                doc.text(`Date of Last Cholinesterase Test: ${document.getElementById('last-test').value}`, 15, yPos);
+                if (document.getElementById('last-audit').value) {
+                    doc.text(`Date of Last Audit: ${document.getElementById('last-audit').value}`, pageWidth/2, yPos);
+                }
+                
+                // Add audit table
+                yPos += 15;
+                doc.setFontSize(12);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Audit Objectives Assessment', 15, yPos);
+                
+                // Create table data
+                const tableData = [];
+                document.querySelectorAll('#auditTableBody tr').forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    const id = cells[0].textContent;
+                    const objective = cells[1].textContent;
+                    const response = cells[2].querySelector('select').value;
+                    const comments = cells[3].querySelector('textarea').value;
+                    
+                    tableData.push({
+                        id: id,
+                        objective: objective,
+                        response: response,
+                        comments: comments
+                    });
+                });
+                
+                // Add table rows
+                yPos += 8;
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                
+                // Draw table headers
+                doc.setFillColor(44, 94, 143);
+                doc.setTextColor(255, 255, 255);
+                doc.rect(15, yPos, 10, 8, 'F');
+                doc.rect(25, yPos, 85, 8, 'F');
+                doc.rect(110, yPos, 25, 8, 'F');
+                doc.rect(135, yPos, 60, 8, 'F');
+                
+                doc.text('No.', 20, yPos + 5, {align: 'center'});
+                doc.text('Objectives', 67.5, yPos + 5, {align: 'center'});
+                doc.text('Response', 122.5, yPos + 5, {align: 'center'});
+                doc.text('Comments', 165, yPos + 5, {align: 'center'});
+                
+                yPos += 8;
+                doc.setTextColor(0, 0, 0);
+                
+                // Add table rows
+                tableData.forEach(item => {
+                    // Check if we need a new page
+                    if (yPos > pageHeight - 30) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    // Calculate row height based on content
+                    const objectiveLines = doc.splitTextToSize(item.objective, 85);
+                    const commentLines = item.comments ? doc.splitTextToSize(item.comments, 60) : [''];
+                    
+                    const rowHeight = Math.max(objectiveLines.length * 5, commentLines.length * 5, 8);
+                    
+                    // Draw cell backgrounds
+                    doc.setFillColor(item.id % 2 === 0 ? 249, 249, 249 : 255, 255, 255);
+                    doc.rect(15, yPos, 10, rowHeight, 'F');
+                    doc.rect(25, yPos, 85, rowHeight, 'F');
+                    doc.rect(110, yPos, 25, rowHeight, 'F');
+                    doc.rect(135, yPos, 60, rowHeight, 'F');
+                    
+                    // Draw cell borders
+                    doc.setDrawColor(200, 200, 200);
+                    doc.rect(15, yPos, 10, rowHeight);
+                    doc.rect(25, yPos, 85, rowHeight);
+                    doc.rect(110, yPos, 25, rowHeight);
+                    doc.rect(135, yPos, 60, rowHeight);
+                    
+                    // Add cell content
+                    doc.text(item.id, 20, yPos + 4, {align: 'center'});
+                    
+                    let objY = yPos + 4;
+                    objectiveLines.forEach(line => {
+                        doc.text(line, 27, objY);
+                        objY += 5;
+                    });
+                    
+                    doc.text(item.response || "Not specified", 122.5, yPos + 4, {align: 'center'});
+                    
+                    let comY = yPos + 4;
+                    commentLines.forEach(line => {
+                        doc.text(line, 137, comY);
+                        comY += 5;
+                    });
+                    
+                    yPos += rowHeight;
+                });
+                
+                // Add remarks
+                yPos += 10;
+                if (yPos > pageHeight - 40) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                
+                doc.setFontSize(12);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Additional Remarks', 15, yPos);
+                
+                yPos += 8;
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'normal');
+                const remarks = document.getElementById('remarks').value;
+                if (remarks) {
+                    const remarksLines = doc.splitTextToSize(remarks, pageWidth - 30);
+                    
+                    remarksLines.forEach(line => {
+                        if (yPos > pageHeight - 20) {
+                            doc.addPage();
+                            yPos = 20;
+                        }
+                        doc.text(line, 15, yPos);
+                        yPos += 6;
+                    });
+                }
+                
+                // Add footer
+                yPos = pageHeight - 15;
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'italic');
+                doc.text('Form developed by Regional Vector Control Officer Ryan Morris - Western Region, Jamaica © 2025', pageWidth/2, yPos, {align: 'center'});
+                
+                // Generate filename
+                const parish = document.getElementById('parish').value || 'UnknownParish';
+                const date = document.getElementById('date').value || new Date().toISOString().split('T')[0];
+                const filename = `Chemical_Exposure_Audit_${parish}_${date.replace(/-/g, '_')}.pdf`;
+                
+                // Save the PDF
+                doc.save(filename);
+                
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                alert('Error generating PDF. Please try again.');
+            } finally {
+                // Hide loading overlay
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        }
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+            
+            // Set default last test date to 6 months ago
+            const sixMonthsAgo = new Date();
+            sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+            const sixMonthsAgoStr = sixMonthsAgo.toISOString().split('T')[0].substring(0, 7);
+            document.getElementById('last-test').value = sixMonthsAgoStr;
+            
+            // Load saved data if available
+            loadFormData();
+            
+            // Set up event listeners
+            document.getElementById('saveForm').addEventListener('click', saveFormData);
+            document.getElementById('generatePDF').addEventListener('click', generatePDF);
+            document.getElementById('resetForm').addEventListener('click', resetForm);
+            
+            // Auto-save when form changes
+            document.querySelectorAll('input, select, textarea').forEach(element => {
+                element.addEventListener('change', function() {
+                    // Debounce auto-save to avoid too many saves
+                    if (window.autoSaveTimeout) clearTimeout(window.autoSaveTimeout);
+                    window.autoSaveTimeout = setTimeout(saveFormData, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
